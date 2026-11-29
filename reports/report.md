@@ -5,7 +5,7 @@
 Phân cụm tìm cấu trúc nhóm trong dữ liệu khi không dùng nhãn để huấn luyện.
 K-Means nhanh và dễ hiểu nhưng phân chia theo khoảng cách đến centroid nên có
 thể cắt ngang cụm cong. DBSCAN mô hình hóa mật độ, tìm được cụm phi tuyến và
-noise nhưng nhạy với \(\varepsilon\). Spectral Clustering biểu diễn dữ liệu
+noise nhưng nhạy với $\varepsilon$. Spectral Clustering biểu diễn dữ liệu
 thành đồ thị tương đồng, dùng vector riêng để tạo không gian mới rồi mới chạy
 K-Means.
 
@@ -22,7 +22,7 @@ W_{ij}=\exp\left(-\gamma\lVert x_i-x_j\rVert^2\right),\quad
 W_{ii}=0.
 $$
 
-Từ \(D=\operatorname{diag}(W\mathbf{1})\), nhóm dùng
+Từ $D=\operatorname{diag}(W\mathbf{1})$, nhóm dùng
 
 $$
 L_{\mathrm{sym}}=I-D^{-1/2}WD^{-1/2}.
@@ -30,11 +30,11 @@ $$
 
 Các bước chính:
 
-1. lấy \(k\) vector riêng ứng với \(k\) trị riêng nhỏ nhất của
-   \(L_{\mathrm{sym}}\), kể cả vector ứng với trị riêng 0;
-2. ghép thành \(U\in\mathbb{R}^{n\times k}\);
-3. chuẩn hóa từng hàng của \(U\) thành \(T\);
-4. chạy K-Means (`n_init=10`) trên các hàng của \(T\).
+1. lấy $k$ vector riêng ứng với $k$ trị riêng nhỏ nhất của
+   $L_{\mathrm{sym}}$, kể cả vector ứng với trị riêng 0;
+2. ghép thành $U\in\mathbb{R}^{n\times k}$;
+3. chuẩn hóa từng hàng của $U$ thành $T$;
+4. chạy K-Means (`n_init=10`) trên các hàng của $T$.
 
 Code báo lỗi nếu đồ thị có đỉnh bậc 0 hoặc embedding có hàng norm bằng 0.
 Không cộng epsilon, không đổi gamma ngầm và không dùng SpectralClustering của
@@ -42,14 +42,14 @@ scikit-learn thay bản nhóm.
 
 ![Pipeline normalized Spectral](../results/figures/spectral/pipeline.png)
 
-Ô giữa vẽ \(T\), tức \(U\) sau chuẩn hóa hàng. Ở ví dụ Moons 40 điểm,
-\(W,D,L_{\mathrm{sym}}\) đều có shape \(40\times40\), còn \(U,T\) có shape
-\(40\times2\).
+Ô giữa vẽ $T$, tức $U$ sau chuẩn hóa hàng. Ở ví dụ Moons 40 điểm,
+$W,D,L_{\mathrm{sym}}$ đều có shape $40\times40$, còn $U,T$ có shape
+$40\times2$.
 
-## 3. Ví dụ \(W,D,L\) bốn đỉnh
+## 3. Ví dụ $W,D,L$ bốn đỉnh
 
 Với các cạnh
-\((0,1,5),(1,3,2),(2,3,9),(0,3,3)\) và thứ tự đỉnh \(0,1,2,3\):
+$(0,1,5),(1,3,2),(2,3,9),(0,3,3)$ và thứ tự đỉnh $0,1,2,3$:
 
 $$
 W=\begin{bmatrix}
@@ -72,15 +72,15 @@ L=D-W=
 \end{bmatrix}.
 $$
 
-Tổng mỗi hàng của \(L\) bằng 0. Không suy rộng tính chất này cho
-\(L_{\mathrm{sym}}\).
+Tổng mỗi hàng của $L$ bằng 0. Không suy rộng tính chất này cho
+$L_{\mathrm{sym}}$.
 
 ## 4. Thiết kế thực nghiệm
 
 ### Synthetic
 
 - Blobs, Moons, Circles, Anisotropic; mỗi tập 300 mẫu, data seed 42.
-- \(k=(3,2,2,3)\).
+- $k=(3,2,2,3)$.
 - K-Means: `random_state=42`, `n_init=10`.
 - DBSCAN: `eps=0.25` cho Blobs/Moons/Anisotropic, `eps=0.40` cho
   Circles, `min_samples=5`. Đây là cấu hình minh họa đã khảo sát ở baseline.
@@ -91,15 +91,14 @@ Tổng mỗi hàng của \(L\) bằng 0. Không suy rộng tính chất này cho
 
 Nhóm lấy 500 chỉ số không hoàn lại bằng `default_rng(42)`, sắp xếp chỉ số
 tăng dần rồi chuẩn hóa 64 đặc trưng. Cùng tập con và thứ tự được dùng cho ba
-mô hình. \(k=10\) được đặt theo số lớp benchmark; \(y\) không đi vào
-\(X,W\) hay quá trình huấn luyện.
+mô hình. $k=10$ được đặt theo số lớp benchmark; $y$ không đi vào
+$X,W$ hay quá trình huấn luyện.
 
-- K-Means: \(k=10\), seed 42, `n_init=10`.
+- K-Means: $k=10$, seed 42, `n_init=10`.
 - Spectral-RBF:
-  \(\gamma=1/\operatorname{median}_{i<j}\lVert x_i-x_j\rVert^2
-  =0.0102127734\).
+  $\gamma=1/\operatorname{median}_{i<j}\lVert x_i-x_j\rVert^2 =0.0102127734$.
 - DBSCAN: `min_samples=5`,
-  \(\varepsilon=7.0509607942\), là phân vị 90% của khoảng cách đến láng
+  $\varepsilon=7.0509607942$, là phân vị 90% của khoảng cách đến láng
   giềng thứ 5.
 
 Các quy tắc tham số Digits được chốt trước khi xem ARI/NMI. Không có sweep lớn
@@ -109,7 +108,7 @@ hay đổi cấu hình để làm điểm đẹp hơn.
 
 Bảng nguồn đầy đủ là
 [results_final.csv](../results/tables/results_final.csv). ARI/NMI của DBSCAN
-được tính trên toàn bộ mẫu, giữ noise \(-1\); số cụm tìm được không tính
+được tính trên toàn bộ mẫu, giữ noise $-1$; số cụm tìm được không tính
 noise.
 
 ### Synthetic
@@ -175,10 +174,10 @@ và cũng không thay `eps` sau khi xem điểm.
 
 ## 7. Giới hạn
 
-- Affinity RBF dày cần \(O(n^2)\) bộ nhớ; eigendecomposition trở nên đắt khi
-  \(n\) lớn.
-- Spectral phụ thuộc \(\gamma\), cách xây graph và \(k\).
-- DBSCAN phụ thuộc \(\varepsilon\), `min_samples` và giả định mật độ.
+- Affinity RBF dày cần $O(n^2)$ bộ nhớ; eigendecomposition trở nên đắt khi
+  $n$ lớn.
+- Spectral phụ thuộc $\gamma$, cách xây graph và $k$.
+- DBSCAN phụ thuộc $\varepsilon$, `min_samples` và giả định mật độ.
 - Kết quả báo cáo dùng một seed và không phải benchmark tốc độ hay sweep lớn.
 - Digits chỉ dùng 500/1797 mẫu để giới hạn chi phí; kết luận không đại diện
   cho mọi cách lấy mẫu hoặc cấu hình.
@@ -186,10 +185,9 @@ và cũng không thay `eps` sau khi xem điểm.
 ## 8. Dàn ý trình bày
 
 1. Bài toán phân cụm và giới hạn của centroid.
-2. Chuyển dữ liệu thành graph: \(W,D,L,L_{\mathrm{sym}}\).
+2. Chuyển dữ liệu thành graph: $W,D,L,L_{\mathrm{sym}}$.
 3. Tính tay ví dụ bốn đỉnh.
-4. Pipeline \(X\rightarrow W\rightarrow L_{\mathrm{sym}}\rightarrow
-   U\rightarrow T\rightarrow\) K-Means.
+4. Pipeline $X\rightarrow W\rightarrow L_{\mathrm{sym}}\rightarrow U\rightarrow T\rightarrow$ K-Means.
 5. Hình so sánh bốn synthetic.
 6. Digits và lý do giảm còn 500 mẫu.
 7. Khi Spectral tốt, khi không tốt, chi phí và độ nhạy tham số.
