@@ -101,7 +101,7 @@ reports/
 
 Ba mô hình nhận cùng dữ liệu đã chuẩn hóa và cùng thứ tự mẫu. Nhãn thật chỉ
 dùng sau khi phân cụm để tính ARI/NMI và làm Ground Truth. Noise DBSCAN giữ
-nhãn \(-1\) khi đánh giá. Không so trực tiếp mã nhãn cụm giữa các mô hình vì
+nhãn $-1$ khi đánh giá. Không so trực tiếp mã nhãn cụm giữa các mô hình vì
 ID cụm có thể hoán đổi.
 
 Chi tiết toán học, cấu hình và nhận xét dựa trên kết quả thật nằm trong
