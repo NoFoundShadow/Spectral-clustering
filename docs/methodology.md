@@ -17,7 +17,36 @@ ARI/NMI của DBSCAN được tính trên toàn bộ mẫu, giữ nguyên noise 
 `results/tables/results_final.csv`; dữ liệu đã chuẩn hóa, nhãn và chỉ số
 Digits nằm trong `results/data/experiment_outputs.npz`.
 
-## 2. Synthetic
+## 2. Dữ liệu và số quan sát
+
+Ký hiệu theo [theory.md](theory.md#0-ký-hiệu): $n$ là số quan sát, $p$ là số
+đặc trưng. Số liệu dưới đây được kiểm tra trực tiếp trên
+`results/data/experiment_outputs.npz` (mảng `*_X_scaled` và `*_y`).
+
+| Dataset | Loại | Nguồn | $n$ | $p$ | Số giá trị $n\times p$ | Số lớp | Số mẫu mỗi lớp |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| Blobs | synthetic | `make_blobs` | 300 | 2 | 600 | 3 | 100 / 100 / 100 |
+| Moons | synthetic | `make_moons` | 300 | 2 | 600 | 2 | 150 / 150 |
+| Circles | synthetic | `make_circles` | 300 | 2 | 600 | 2 | 150 / 150 |
+| Anisotropic | synthetic | `make_blobs` + biến đổi tuyến tính | 300 | 2 | 600 | 3 | 100 / 100 / 100 |
+| Digits (tập con) | thực tế | UCI Optical Recognition of Handwritten Digits | 500 | 64 | 32 000 | 10 | 46 / 45 / 47 / 49 / 40 / 54 / 59 / 62 / 52 / 46 |
+| **Tổng** | | | **1 700** | | **34 400** | | |
+
+Ghi chú:
+
+- Digits đầy đủ gồm 1 797 ảnh chữ số viết tay $8\times8$ (64 đặc trưng, giá
+  trị nguyên 0–16), 10 lớp với 174–183 mẫu mỗi lớp, do 13 người viết. Đây
+  là bản sao tập test của bộ UCI do E. Alpaydin tạo năm 1998, được nạp qua
+  `sklearn.datasets.load_digits` nên repo không lưu file dữ liệu thô trong
+  `data/raw/`. Thí nghiệm dùng tập con 500/1 797 mẫu (27,8%).
+- Số mẫu mỗi lớp của Digits liệt kê theo thứ tự chữ số 0 đến 9; tập con
+  không được lấy mẫu phân tầng nên các lớp không bằng nhau.
+- Trong tập con Digits có 5 đặc trưng hằng (cột 0, 24, 32, 39, 56);
+  `StandardScaler` giữ các cột này bằng 0 sau chuẩn hóa.
+- Mọi $X$ đều được chuẩn hóa về trung bình 0, độ lệch chuẩn 1 trước khi dựng
+  đồ thị, nên $\sigma$ và $\gamma$ được hiểu trên thang đo đã chuẩn hóa.
+
+## 3. Synthetic
 
 Bốn dataset dùng `make_synthetic(name, n_samples=300, seed=42)`:
 
@@ -31,19 +60,20 @@ Bốn dataset dùng `make_synthetic(name, n_samples=300, seed=42)`:
 Cấu hình mô hình:
 
 - K-Means: $k$ như bảng, `random_state=42`, `n_init=10`.
-- DBSCAN: `min_samples=5`; `eps=0.25` cho Blobs, Moons và
-  Anisotropic; `eps=0.40` cho Circles.
-- Spectral-RBF: $k$ như bảng, `gamma=5.0`, `seed=42`,
+- DBSCAN: $\mathrm{MinPts}=5$ (`min_samples=5`); $\varepsilon=0.25$
+  (`eps`) cho Blobs, Moons và Anisotropic; $\varepsilon=0.40$ cho Circles.
+- Spectral-RBF: $k$ như bảng, $\gamma=5.0$ (tức
+  $\sigma=1/\sqrt{10}\approx0.316$), `seed=42`,
   normalized Laplacian và K-Means `n_init=10` trên embedding đã chuẩn hóa
   hàng.
 
 Cấu hình DBSCAN là cấu hình minh họa đã được nhóm khảo sát ở baseline, không
 được trình bày như một đánh giá độc lập chưa từng xem dữ liệu. Repo chưa có
 cấu hình Spectral chính thức trước lượt chạy cuối, nên nhóm dùng một giá trị
-chung `gamma=5.0` như đã chốt trước khi xem ARI/NMI; không chọn lại gamma
+chung $\gamma=5.0$ như đã chốt trước khi xem ARI/NMI; không chọn lại gamma
 theo kết quả và không chỉ báo lượt thắng.
 
-## 3. Digits
+## 4. Digits
 
 Nguồn dữ liệu là `sklearn.datasets.load_digits` (64 đặc trưng cường độ
 pixel). Để giới hạn chi phí eigendecomposition:
@@ -61,13 +91,13 @@ Tham số được xác định trước khi tính ARI/NMI:
 
 - K-Means: `n_clusters=10`, `random_state=42`, `n_init=10`.
 - Spectral-RBF: $\gamma=1/\operatorname{median}_{i<j} \lVert x_i-x_j\rVert^2=0.01021277340775214$, `n_clusters=10`.
-- DBSCAN: `min_samples=5`; $\varepsilon=7.050960794155199$, là phân vị
+- DBSCAN: $\mathrm{MinPts}=5$; $\varepsilon=7.050960794155199$, là phân vị
   90% của khoảng cách đến láng giềng thứ 5 trên `X_scaled`.
 
 Không sweep lớn và không đổi cấu hình sau khi xem điểm. DBSCAN tìm một cụm
 chính và 4.8% noise; kết quả yếu này được giữ nguyên trong bảng chính.
 
-## 4. Pipeline chạy và lưu kết quả
+## 5. Pipeline chạy và lưu kết quả
 
 Từ thư mục gốc repo:
 
@@ -88,9 +118,25 @@ Notebook pipeline và demo được kiểm tra từ kernel sạch:
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\demo.ipynb
 ```
 
-## 5. Phạm vi đối chiếu thư viện
+## 6. Phạm vi đối chiếu thư viện
 
 `sklearn.cluster.SpectralClustering` chỉ là tài liệu tham khảo về cách thư
 viện hiện thực thuật toán. Nó không được chạy như một model thứ tư và không
 thuộc bảng kết quả chính. Nhãn Spectral trong báo cáo luôn đến từ
 `src/spectral_clustering/spectral.py`.
+
+## 7. Dữ liệu dùng trong kiểm thử
+
+`pytest` không đọc file dữ liệu ngoài. Các test tự tạo dữ liệu nhỏ có đáp án
+tính tay, cùng một lần sinh lại dữ liệu synthetic:
+
+| File test | Dữ liệu | Số quan sát / đỉnh | Kiểm tra |
+| --- | --- | ---: | --- |
+| `test_graphs.py` | đồ thị 4 đỉnh, cạnh $(0,1,5),(1,3,2),(2,3,9),(0,3,3)$ | 4 đỉnh, 4 cạnh | $W$, $D$, $L$ khớp tính tay |
+| `test_graphs.py` | điểm $(0,0)$, $(0.3,0.4)$ | 2 | khoảng cách và RBF |
+| `test_graphs.py` | điểm $(0,0)$, $(3,0)$, $(0,4)$ | 3 | đối xứng, $w_{ii}=0$, $L\mathbf{1}=\mathbf{0}$ |
+| `test_graphs.py` | 4 bộ synthetic, seed 42 | $4\times300$ | sinh lại trùng khớp, đúng shape và số lớp |
+| `test_affinity.py` | tam giác $(0,0)$, $(3,0)$, $(0,4)$ | 3 | khoảng cách 3–4–5, RBF, $L$; từ chối $\gamma$ không hợp lệ |
+| `test_spectral.py` | điểm 1 chiều $0,\,0.1,\,5,\,5.1$ | 4 | Spectral tách hai cặp |
+| `test_spectral.py` | $W$ 3 đỉnh dạng đường; $W$ có đỉnh bậc 0 | 3 | $L_{\mathrm{sym}}$ và trị riêng $0,1,2$; báo lỗi bậc 0 |
+| `test_evaluation.py` | nhãn $(0,0,1,1)$ và $(1,1,0,0)$ | 4 | ARI = NMI = 1 khi chỉ đổi tên cụm |

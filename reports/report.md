@@ -5,7 +5,7 @@
 Phân cụm tìm cấu trúc nhóm trong dữ liệu khi không dùng nhãn để huấn luyện.
 K-Means nhanh và dễ hiểu nhưng phân chia theo khoảng cách đến centroid nên có
 thể cắt ngang cụm cong. DBSCAN mô hình hóa mật độ, tìm được cụm phi tuyến và
-noise nhưng nhạy với $\varepsilon$. Spectral Clustering biểu diễn dữ liệu
+noise nhưng nhạy với $\varepsilon$ và $\mathrm{MinPts}$. Spectral Clustering biểu diễn dữ liệu
 thành đồ thị tương đồng, dùng vector riêng để tạo không gian mới rồi mới chạy
 K-Means.
 
@@ -15,14 +15,18 @@ thật chỉ dùng sau khi phân cụm để tính ARI/NMI.
 
 ## 2. Ý tưởng toán học và thuật toán
 
+Bảng ký hiệu đầy đủ nằm ở [docs/theory.md](../docs/theory.md#0-ký-hiệu).
+
 Với dữ liệu đã chuẩn hóa, trọng số RBF là
 
 $$
-W_{ij}=\exp\left(-\gamma\lVert x_i-x_j\rVert^2\right),\quad
-W_{ii}=0.
+w_{ij}=\exp\left(-\frac{\lVert x_i-x_j\rVert^2}{2\sigma^2}\right)
+=\exp\left(-\gamma\lVert x_i-x_j\rVert^2\right),\quad
+w_{ii}=0,
 $$
 
-Từ $D=\operatorname{diag}(W\mathbf{1})$, nhóm dùng
+với $\gamma=1/(2\sigma^2)$. Từ $d_i=\sum_j w_{ij}$ và
+$D=\operatorname{diag}(d_1,\ldots,d_n)$, nhóm dùng
 
 $$
 L_{\mathrm{sym}}=I-D^{-1/2}WD^{-1/2}.
@@ -32,7 +36,7 @@ Các bước chính:
 
 1. lấy $k$ vector riêng ứng với $k$ trị riêng nhỏ nhất của
    $L_{\mathrm{sym}}$, kể cả vector ứng với trị riêng 0;
-2. ghép thành $U\in\mathbb{R}^{n\times k}$;
+2. ghép thành $U=[u_1,\ldots,u_k]\in\mathbb{R}^{n\times k}$;
 3. chuẩn hóa từng hàng của $U$ thành $T$;
 4. chạy K-Means (`n_init=10`) trên các hàng của $T$.
 
@@ -84,8 +88,8 @@ $L_{\mathrm{sym}}$.
 - K-Means: `random_state=42`, `n_init=10`.
 - DBSCAN: `eps=0.25` cho Blobs/Moons/Anisotropic, `eps=0.40` cho
   Circles, `min_samples=5`. Đây là cấu hình minh họa đã khảo sát ở baseline.
-- Spectral-RBF: `gamma=5.0`, `seed=42` cho cả bốn tập; không chọn lại
-  gamma theo ARI/NMI.
+- Spectral-RBF: $\gamma=5.0$ (tức $\sigma=1/\sqrt{10}\approx0.316$),
+  `seed=42` cho cả bốn tập; không chọn lại $\gamma$ theo ARI/NMI.
 
 ### Digits
 
@@ -177,7 +181,7 @@ và cũng không thay `eps` sau khi xem điểm.
 - Affinity RBF dày cần $O(n^2)$ bộ nhớ; eigendecomposition trở nên đắt khi
   $n$ lớn.
 - Spectral phụ thuộc $\gamma$, cách xây graph và $k$.
-- DBSCAN phụ thuộc $\varepsilon$, `min_samples` và giả định mật độ.
+- DBSCAN phụ thuộc $\varepsilon$, $\mathrm{MinPts}$ (`min_samples`) và giả định mật độ.
 - Kết quả báo cáo dùng một seed và không phải benchmark tốc độ hay sweep lớn.
 - Digits chỉ dùng 500/1797 mẫu để giới hạn chi phí; kết luận không đại diện
   cho mọi cách lấy mẫu hoặc cấu hình.
