@@ -1,4 +1,4 @@
-"""Build graph matrices used by unnormalized spectral clustering."""
+"""Build affinity, degree and Laplacian matrices for spectral clustering."""
 
 from collections.abc import Iterable
 
@@ -69,8 +69,9 @@ def unnormalized_laplacian(adjacency: ArrayLike) -> NDArray[np.float64]:
     matrix = _validate_adjacency(adjacency)
     return np.diag(matrix.sum(axis=1)) - matrix
 
+
 def normalized_laplacian(adjacency: ArrayLike) -> NDArray[np.float64]:
-    """Return the symmetric normalized Laplacian for a graph with positive degrees."""
+    """Return ``I - D^(-1/2) W D^(-1/2)`` for positive-degree nodes."""
     W = _validate_adjacency(adjacency)
     degrees = W.sum(axis=1)
 
@@ -82,6 +83,7 @@ def normalized_laplacian(adjacency: ArrayLike) -> NDArray[np.float64]:
 
     return np.eye(W.shape[0]) - normalized_W
 
+
 def graph_matrices_from_edges(
     n_nodes: int,
     edges: Iterable[Edge],
@@ -92,8 +94,8 @@ def graph_matrices_from_edges(
     laplacian = unnormalized_laplacian(adjacency)
     return adjacency, degree, laplacian
 
-# Compute Euclid distance
 def pairwise_distance(X: ArrayLike) -> NDArray[np.float64]:
+    """Return the symmetric matrix of pairwise Euclidean distances."""
     points = np.asarray(X, dtype=float)
     if points.ndim != 2:
         raise ValueError("X must have shape (n_samples, n_features)")
@@ -119,6 +121,7 @@ def rbf_affinity(
     X: ArrayLike,
     gamma: float = 1.0,
 ) -> NDArray[np.float64]:
+    """Return a dense RBF affinity matrix with a zero diagonal."""
     gamma = float(gamma)
     if not np.isfinite(gamma) or gamma <= 0:
         raise ValueError("gamma must be finite and positive")
