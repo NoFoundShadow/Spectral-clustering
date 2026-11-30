@@ -131,3 +131,41 @@ def rbf_affinity(
     np.fill_diagonal(adjacency, 0.0)
 
     return adjacency
+
+
+def knn_rbf_affinity(
+    X: ArrayLike,
+    gamma: float,
+    n_neighbors: int,
+) -> NDArray[np.float64]:
+    """Return a symmetric m-NN graph (OR rule) with RBF weights on kept edges.
+
+    Edge ij is kept if i is among the ``n_neighbors`` nearest neighbors of j
+    or j is among those of i (the point itself is excluded). Kept edges have
+    weight ``exp(-gamma * ||x_i - x_j||^2)``; every other entry, including the
+    diagonal, is zero.
+    """
+    gamma = float(gamma)
+    if not np.isfinite(gamma) or gamma <= 0:
+        raise ValueError("gamma must be finite and positive")
+
+    distances = pairwise_distance(X)
+    n_samples = distances.shape[0]
+
+    if isinstance(n_neighbors, bool) or not isinstance(n_neighbors, (int, np.integer)):
+        raise ValueError("n_neighbors must be an integer")
+    if not 1 <= n_neighbors <= n_samples - 1:
+        raise ValueError("n_neighbors must be between 1 and n_samples - 1")
+
+    squared = distances**2
+    ranking = squared.copy()
+    np.fill_diagonal(ranking, np.inf)
+    neighbors = np.argsort(ranking, axis=1, kind="stable")[:, :n_neighbors]
+
+    mask = np.zeros((n_samples, n_samples), dtype=bool)
+    mask[np.arange(n_samples)[:, None], neighbors] = True
+    mask |= mask.T
+    np.fill_diagonal(mask, False)
+
+    adjacency = np.where(mask, np.exp(-gamma * squared), 0.0)
+    return adjacency
