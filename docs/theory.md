@@ -21,6 +21,7 @@ Ng–Jordan–Weiss (2001).
 | $T\in\mathbb{R}^{n\times k}$, $t_{ij}$ | $U$ sau khi chuẩn hóa từng hàng |
 | $\ell_i$, $\mu_j$, $J$ | nhãn dự đoán, tâm cụm và hàm mục tiêu K-Means |
 | $\varepsilon$, $\mathrm{MinPts}$ | bán kính lân cận và số điểm tối thiểu của DBSCAN (`eps`, `min_samples`) |
+| $m$, $N_m(i)$ | số láng giềng của đồ thị $m$-NN (`n_neighbors`) và tập $m$ điểm gần $x_i$ nhất, không tính $i$ |
 
 ## 1. Bài toán phân cụm
 
@@ -73,6 +74,26 @@ $\gamma$ lớn làm trọng số giảm nhanh và chỉ giữ liên hệ mạnh 
 rất gần. $\gamma$ nhỏ làm trọng số giữa các điểm xa lớn hơn. Với RBF
 đầy đủ chưa áp ngưỡng/cắt cạnh, đồ thị vẫn đặc. RBF chỉ xây dựng quan hệ
 tương đồng; nó chưa trực tiếp tạo nhãn cụm.
+
+**Đồ thị $m$-NN.** Ngoài đồ thị RBF đầy đủ, code có thêm một cách dựng $W$
+thưa hơn (`graph="knn"`, tham số `n_neighbors` là $m$). Gọi $N_m(i)$ là tập
+$m$ điểm gần $x_i$ nhất theo khoảng cách Euclid, không tính chính $i$. Cạnh
+giữa $i$ và $j$ được giữ theo quy tắc OR:
+
+$$
+w_{ij}=
+\begin{cases}
+\exp\left(-\gamma\lVert x_i-x_j\rVert^2\right), & j\in N_m(i)\ \text{hoặc}\ i\in N_m(j),\\
+0, & \text{ngược lại},
+\end{cases}
+\qquad w_{ii}=0.
+$$
+
+Quy tắc OR làm $W$ đối xứng và mỗi đỉnh có ít nhất $m$ cạnh dương, nên
+$d_i>0$. Trọng số trên cạnh được giữ trùng với đồ thị RBF đầy đủ cùng
+$\gamma$; chỉ các cạnh ngoài lân cận bị đặt về 0. Đây chỉ là một cách dựng
+$W$: thuật toán NJW ở mục 4 (tính $D$, $L_{\mathrm{sym}}$, $U$, $T$ rồi
+K-Means với $k$ cụm) không đổi.
 
 Ma trận bậc và Laplacian cơ bản là
 
@@ -138,7 +159,8 @@ Các ma trận này khớp với `scripts/demo.py` và
 Thuật toán chính của nhóm:
 
 1. Chuẩn hóa $X\in\mathbb{R}^{n\times p}$.
-2. Dựng $W\in\mathbb{R}^{n\times n}$ bằng RBF, đường chéo bằng 0.
+2. Dựng $W\in\mathbb{R}^{n\times n}$ bằng RBF, đường chéo bằng 0 (đồ thị
+   đầy đủ, hoặc đồ thị $m$-NN ở mục 2).
 3. Tính $D=\operatorname{diag}(W\mathbf{1})$.
 4. Tính
 
@@ -173,7 +195,8 @@ tốt hơn khoảng cách đến centroid, ví dụ Moons, Circles hoặc dữ l
 trúc manifold. Tuy nhiên:
 
 - kết quả phụ thuộc cách xây graph và $\gamma$;
-- vẫn phải chọn $k$;
+- vẫn phải chọn $k$; đồ thị $m$-NN thêm tham số $m$ (thí nghiệm bổ sung chỉ
+  dùng một giá trị chốt trước $m=10$);
 - ma trận affinity dày tốn $O(n^2)$ bộ nhớ, còn phân rã trị riêng có thể
   tốn gần $O(n^3)$ thời gian;
 - cấu hình không phù hợp có thể cho kết quả rất kém, như

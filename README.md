@@ -17,6 +17,8 @@ liệu synthetic và một tập dữ liệu thực tế (Digits).
   $X \to W \to L_{\mathrm{sym}} \to U \to T \to$ nhãn.
 - Thí nghiệm tái lập được: 5 dataset × 3 mô hình = 15 lượt chạy, đánh giá bằng
   ARI và NMI so với nhãn thật.
+- Thí nghiệm bổ sung với đồ thị $m$-NN ($m=10$ chốt trước, không dò tham số)
+  trên bốn tập synthetic và Digits đầy đủ 1 797 mẫu.
 - Tài liệu lý thuyết, phương pháp thực nghiệm và báo cáo dùng chung một bộ ký
   hiệu (xem [docs/theory.md](docs/theory.md#0-ký-hiệu)).
 
@@ -34,6 +36,11 @@ Với dữ liệu đã chuẩn hóa $X\in\mathbb{R}^{n\times p}$ và số cụm 
 4. Chuẩn hóa từng hàng của $U$ thành $T$.
 5. Chạy K-Means trên các hàng của $T$ để lấy nhãn cụm.
 
+Tùy chọn đồ thị $m$-NN (`graph="knn"`, mặc định `n_neighbors=10`): ở bước 1
+chỉ giữ $w_{ij}$ khi $x_j$ thuộc $m$ láng giềng gần nhất của $x_i$ hoặc
+ngược lại (quy tắc OR), các cạnh khác bằng 0. Các bước 2–5 không đổi; mặc định
+`graph="full"` cho kết quả như bản đồ thị đầy đủ.
+
 ## Dữ liệu
 
 | Dataset | Loại | Số quan sát $n$ | Số đặc trưng $p$ | Số lớp |
@@ -43,10 +50,12 @@ Với dữ liệu đã chuẩn hóa $X\in\mathbb{R}^{n\times p}$ và số cụm 
 | Circles | synthetic | 300 | 2 | 2 |
 | Anisotropic | synthetic | 300 | 2 | 3 |
 | Digits (500/1 797 mẫu) | thực tế, UCI Optical Recognition of Handwritten Digits | 500 | 64 | 10 |
+| Digits đầy đủ | thực tế, UCI Optical Recognition of Handwritten Digits | 1 797 | 64 | 10 |
 
 Dữ liệu synthetic được sinh bằng scikit-learn với seed 42. Digits được nạp qua
 `sklearn.datasets.load_digits`, sau đó lấy cố định 500 mẫu bằng
-`numpy.random.default_rng(42)`. Phân bố lớp, cấu hình mô hình và dữ liệu dùng
+`numpy.random.default_rng(42)`; thí nghiệm bổ sung dùng đủ 1 797 mẫu theo
+thứ tự gốc. Phân bố lớp, cấu hình mô hình và dữ liệu dùng
 trong kiểm thử được mô tả trong [docs/methodology.md](docs/methodology.md).
 
 ## Kết quả
@@ -68,6 +77,33 @@ Spectral-RBF cải thiện rõ so với K-Means trên Moons. Với $\gamma=5$ ch
 các tập synthetic, Spectral-RBF không tách được Circles, và trên tập con Digits
 K-Means nhỉnh hơn. Phân tích chi tiết và giới hạn của thí nghiệm nằm trong
 [reports/report.md](reports/report.md).
+
+### Thí nghiệm bổ sung: đồ thị 10-NN
+
+Cùng dữ liệu, cùng $\gamma$, chỉ đổi cách dựng $W$ (nguồn:
+[results_knn.csv](results/tables/results_knn.csv); chẩn đoán đồ thị:
+[knn_graph_diagnostics.csv](results/tables/knn_graph_diagnostics.csv)).
+ARI / NMI trên synthetic, $\gamma=5$:
+
+| Dataset | Spectral-RBF (đầy đủ) | Spectral-RBF-10NN |
+| --- | ---: | ---: |
+| Blobs | 1.000 / 1.000 | 1.000 / 1.000 |
+| Moons | 0.987 / 0.971 | 1.000 / 1.000 |
+| Circles | −0.003 / 0.001 | 1.000 / 1.000 |
+| Anisotropic | 1.000 / 1.000 | 1.000 / 1.000 |
+
+ARI / NMI trên Digits đầy đủ (1 797 mẫu, $k=10$):
+
+| K-Means | DBSCAN | Spectral-RBF (đầy đủ) | Spectral-RBF-10NN |
+| ---: | ---: | ---: | ---: |
+| 0.534 / 0.671 | 0.001 / 0.022 | 0.462 / 0.570 | 0.696 / 0.798 |
+
+![So sánh đồ thị đầy đủ và 10-NN trên synthetic](results/figures/experiments/synthetic_knn_comparison.png)
+
+Với cấu hình chốt trước $m=10$, đồ thị 10-NN tách được Circles và cho ARI/NMI
+cao nhất trên Digits đầy đủ, trong khi đồ thị đầy đủ vẫn thua K-Means trên
+Digits. Đây là một cấu hình và một seed, chưa phải kết luận chung; chẩn đoán
+đồ thị và nhận xét nằm trong [reports/report.md](reports/report.md).
 
 ## Cài đặt
 
@@ -96,7 +132,11 @@ trong `src/`.
 # 3. Vẽ hình từ CSV/NPZ đã lưu (không fit lại mô hình)
 .\.venv\Scripts\python.exe scripts\generate_figures.py
 
-# 4. Chạy notebook minh họa
+# 4. Thí nghiệm bổ sung đồ thị 10-NN, rồi vẽ hình từ kết quả đã lưu
+.\.venv\Scripts\python.exe scripts\run_knn_experiments.py
+.\.venv\Scripts\python.exe scripts\generate_knn_figures.py
+
+# 5. Chạy notebook minh họa
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\02_graph_to_embedding.ipynb
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\demo.ipynb
 ```
@@ -119,25 +159,32 @@ src/spectral_clustering/
   datasets.py          # sinh dữ liệu synthetic
   preprocessing.py     # chuẩn hóa StandardScaler
   graphs.py            # khoảng cách, W, D, L, L_sym
-  spectral.py          # Spectral Clustering (NJW) của nhóm
+  spectral.py          # Spectral Clustering (NJW) của nhóm, graph="full" | "knn"
   baselines.py         # K-Means, DBSCAN
   evaluation.py        # ARI, NMI
   visualization.py     # hàm vẽ 2D
 scripts/
   run_experiments.py   # chạy thí nghiệm synthetic + Digits
   generate_figures.py  # vẽ hình từ kết quả đã lưu
+  run_knn_experiments.py   # thí nghiệm bổ sung đồ thị 10-NN
+  generate_knn_figures.py  # vẽ hình thí nghiệm 10-NN từ kết quả đã lưu
   demo.py              # ví dụ W, D, L bốn đỉnh
 notebooks/
   01_baselines.ipynb
   02_graph_to_embedding.ipynb
   demo.ipynb
-tests/                 # kiểm thử pytest
+tests/
+  test_graphs.py       # W, D, L, khoảng cách, RBF, dữ liệu synthetic
+  test_affinity.py     # RBF và Laplacian trên tam giác 3-4-5
+  test_spectral.py     # L_sym và Spectral trên ví dụ nhỏ
+  test_evaluation.py   # ARI, NMI
+  test_knn_graph.py    # đồ thị m-NN và tùy chọn graph="knn"
 docs/
   theory.md            # cơ sở lý thuyết và bảng ký hiệu
   methodology.md       # dữ liệu, cấu hình và quy trình thực nghiệm
 results/
-  tables/              # results_final.csv
-  data/                # experiment_outputs.npz
+  tables/              # results_final.csv, results_knn.csv, knn_graph_diagnostics.csv
+  data/                # experiment_outputs.npz, knn_outputs.npz
   figures/             # hình kết quả
 reports/
   report.md            # báo cáo và dàn ý trình bày

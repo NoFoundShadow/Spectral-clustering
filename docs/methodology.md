@@ -15,13 +15,15 @@ Các chỉ số không so trực tiếp mã nhãn cụm vì ID cụm có thể h
 ARI/NMI của DBSCAN được tính trên toàn bộ mẫu, giữ nguyên noise $-1$.
 `n_clusters_found` không tính nhãn noise. Kết quả chính có đúng 15 dòng tại
 `results/tables/results_final.csv`; dữ liệu đã chuẩn hóa, nhãn và chỉ số
-Digits nằm trong `results/data/experiment_outputs.npz`.
+Digits nằm trong `results/data/experiment_outputs.npz`. Thí nghiệm bổ sung
+với đồ thị $m$-NN (mục 6) ghi vào các file riêng và không ghi đè hai file này.
 
 ## 2. Dữ liệu và số quan sát
 
 Ký hiệu theo [theory.md](theory.md#0-ký-hiệu): $n$ là số quan sát, $p$ là số
 đặc trưng. Số liệu dưới đây được kiểm tra trực tiếp trên
-`results/data/experiment_outputs.npz` (mảng `*_X_scaled` và `*_y`).
+`results/data/experiment_outputs.npz` và `results/data/knn_outputs.npz`
+(mảng `*_X_scaled` và `*_y`).
 
 | Dataset | Loại | Nguồn | $n$ | $p$ | Số giá trị $n\times p$ | Số lớp | Số mẫu mỗi lớp |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -30,7 +32,8 @@ Ký hiệu theo [theory.md](theory.md#0-ký-hiệu): $n$ là số quan sát, $p$
 | Circles | synthetic | `make_circles` | 300 | 2 | 600 | 2 | 150 / 150 |
 | Anisotropic | synthetic | `make_blobs` + biến đổi tuyến tính | 300 | 2 | 600 | 3 | 100 / 100 / 100 |
 | Digits (tập con) | thực tế | UCI Optical Recognition of Handwritten Digits | 500 | 64 | 32 000 | 10 | 46 / 45 / 47 / 49 / 40 / 54 / 59 / 62 / 52 / 46 |
-| **Tổng** | | | **1 700** | | **34 400** | | |
+| Digits đầy đủ (`digits_full`) | thực tế | UCI Optical Recognition of Handwritten Digits | 1 797 | 64 | 115 008 | 10 | 178 / 182 / 177 / 183 / 181 / 182 / 181 / 179 / 174 / 180 |
+| **Tổng** | | | **3 497** | | **149 408** | | |
 
 Ghi chú:
 
@@ -38,11 +41,15 @@ Ghi chú:
   trị nguyên 0–16), 10 lớp với 174–183 mẫu mỗi lớp, do 13 người viết. Đây
   là bản sao tập test của bộ UCI do E. Alpaydin tạo năm 1998, được nạp qua
   `sklearn.datasets.load_digits` nên repo không lưu file dữ liệu thô trong
-  `data/raw/`. Thí nghiệm dùng tập con 500/1 797 mẫu (27,8%).
+  `data/raw/`. Thí nghiệm chính dùng tập con 500/1 797 mẫu (27,8%); thí
+  nghiệm bổ sung ở mục 6 (`digits_full`) dùng đủ 1 797 mẫu theo thứ tự gốc.
+- Dòng **Tổng** cộng số quan sát của mọi dòng trong bảng. 500 mẫu của tập con
+  nằm trong 1 797 mẫu đầy đủ, nên tổng này không phải số mẫu khác nhau.
 - Số mẫu mỗi lớp của Digits liệt kê theo thứ tự chữ số 0 đến 9; tập con
   không được lấy mẫu phân tầng nên các lớp không bằng nhau.
-- Trong tập con Digits có 5 đặc trưng hằng (cột 0, 24, 32, 39, 56);
-  `StandardScaler` giữ các cột này bằng 0 sau chuẩn hóa.
+- Trong tập con Digits có 5 đặc trưng hằng (cột 0, 24, 32, 39, 56); Digits
+  đầy đủ có 3 đặc trưng hằng (cột 0, 32, 39). `StandardScaler` giữ các cột
+  này bằng 0 sau chuẩn hóa.
 - Mọi $X$ đều được chuẩn hóa về trung bình 0, độ lệch chuẩn 1 trước khi dựng
   đồ thị, nên $\sigma$ và $\gamma$ được hiểu trên thang đo đã chuẩn hóa.
 
@@ -118,14 +125,54 @@ Notebook pipeline và demo được kiểm tra từ kernel sạch:
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\demo.ipynb
 ```
 
-## 6. Phạm vi đối chiếu thư viện
+## 6. Thí nghiệm bổ sung: đồ thị m-NN
+
+Thí nghiệm này chỉ đổi cách dựng $W$ sang đồ thị $m$-NN đối xứng (quy tắc
+OR, giữ trọng số RBF; xem [theory.md](theory.md#2-từ-khoảng-cách-đến-đồ-thị-rbf)).
+Thuật toán NJW ($L_{\mathrm{sym}}\rightarrow U\rightarrow T\rightarrow$
+K-Means) không đổi. Cấu hình được chốt trước khi chạy:
+
+- $m=10$ cho mọi dataset; không thử giá trị $m$ khác, không dò tham số và
+  không chọn lại $\gamma$ hay $\varepsilon$ sau khi xem ARI/NMI.
+- Synthetic: đúng dữ liệu, thứ tự mẫu và `X_scaled` của thí nghiệm chính
+  (script kiểm tra trùng với `experiment_outputs.npz`), $k=(3,2,2,3)$,
+  $\gamma=5.0$, `seed=42`; chỉ chạy thêm Spectral-RBF-10NN.
+- Digits đầy đủ (`digits_full`): toàn bộ $n=1797$ mẫu của `load_digits`,
+  không lấy mẫu con, giữ thứ tự gốc, chuẩn hóa bằng `StandardScaler`,
+  $k=10$.
+- $\gamma=1/\operatorname{median}_{i<j}\lVert x_i-x_j\rVert^2=0.010333793853706821$,
+  tính trên 1 797 mẫu.
+- DBSCAN: $\mathrm{MinPts}=5$; $\varepsilon=5.912272392286759$, là phân vị 90%
+  của khoảng cách đến láng giềng thứ 5, cùng quy tắc ở mục 4 nhưng tính lại
+  trên 1 797 mẫu.
+- Bốn mô hình trên Digits đầy đủ: K-Means (`n_init=10`, `random_state=42`),
+  DBSCAN, Spectral-RBF (đồ thị đầy đủ) và Spectral-RBF-10NN.
+
+Chẩn đoán đồ thị trong `results/tables/knn_graph_diagnostics.csv` dùng nhãn
+thật $y$ **sau** khi phân cụm, chỉ để phân tích:
+
+- tỉ lệ $\sum_{y_i\ne y_j}w_{ij}/\sum_{i,j}w_{ij}$, tức phần tổng trọng số của
+  $W$ nằm trên cạnh nối hai lớp khác nhau, cho $W$ đầy đủ và $W$ 10-NN;
+- trung vị các $w_{ij}$ với $i\ne j$ của $W$ đầy đủ;
+- số cạnh của $W$ 10-NN.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_knn_experiments.py
+.\.venv\Scripts\python.exe scripts\generate_knn_figures.py
+```
+
+Script ghi `results/tables/results_knn.csv`,
+`results/tables/knn_graph_diagnostics.csv` và `results/data/knn_outputs.npz`.
+Hình được vẽ từ các file này, không fit lại mô hình.
+
+## 7. Phạm vi đối chiếu thư viện
 
 `sklearn.cluster.SpectralClustering` chỉ là tài liệu tham khảo về cách thư
 viện hiện thực thuật toán. Nó không được chạy như một model thứ tư và không
 thuộc bảng kết quả chính. Nhãn Spectral trong báo cáo luôn đến từ
 `src/spectral_clustering/spectral.py`.
 
-## 7. Dữ liệu dùng trong kiểm thử
+## 8. Dữ liệu dùng trong kiểm thử
 
 `pytest` không đọc file dữ liệu ngoài. Các test tự tạo dữ liệu nhỏ có đáp án
 tính tay, cùng một lần sinh lại dữ liệu synthetic:
@@ -140,3 +187,9 @@ tính tay, cùng một lần sinh lại dữ liệu synthetic:
 | `test_spectral.py` | điểm 1 chiều $0,\,0.1,\,5,\,5.1$ | 4 | Spectral tách hai cặp |
 | `test_spectral.py` | $W$ 3 đỉnh dạng đường; $W$ có đỉnh bậc 0 | 3 | $L_{\mathrm{sym}}$ và trị riêng $0,1,2$; báo lỗi bậc 0 |
 | `test_evaluation.py` | nhãn $(0,0,1,1)$ và $(1,1,0,0)$ | 4 | ARI = NMI = 1 khi chỉ đổi tên cụm |
+| `test_knn_graph.py` | điểm 1 chiều $0,\,1,\,3,\,6$, $m=1$, $\gamma=0.1$ | 4 | tập cạnh theo quy tắc OR và trọng số khớp tính tay |
+| `test_knn_graph.py` | Moons, seed 0, $m=5$ | 60 | $W$ đối xứng, không âm, $w_{ii}=0$, mỗi hàng có ít nhất $m$ phần tử dương |
+| `test_knn_graph.py` | 4 điểm 1 chiều | 4 | từ chối $m\in\{0,4\}$, $m$ không nguyên; từ chối $\gamma$ bằng 0, âm, vô cùng, NaN |
+| `test_knn_graph.py` | điểm 1 chiều $0,\,0.1,\,5,\,5.1$, $m=1$ | 4 | Spectral với `graph="knn"` tách hai cặp |
+| `test_knn_graph.py` | 8 điểm 2 chiều cố định, $k=3$ | 8 | `graph="full"` mặc định cho đúng nhãn như trước khi thêm tùy chọn; từ chối `graph` lạ |
+| `test_knn_graph.py` | Circles, seed 42, đã chuẩn hóa, $m=10$ | 300 | mọi $d_i>0$ |
