@@ -2,7 +2,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.cluster import KMeans
 
-from .graphs import normalized_laplacian, rbf_affinity
+from .graphs import knn_rbf_affinity, normalized_laplacian, rbf_affinity
 
 
 def spectral_clustering(
@@ -10,9 +10,20 @@ def spectral_clustering(
     n_clusters: int,
     gamma: float = 1.0,
     seed: int = 42,
+    graph: str = "full",
+    n_neighbors: int = 10,
 ) -> NDArray[np.int64]:
-    """Cluster samples using an RBF graph and a normalized spectral embedding."""
-    W = rbf_affinity(X, gamma=gamma)
+    """Cluster samples using an RBF graph and a normalized spectral embedding.
+
+    ``graph="full"`` uses the dense RBF graph; ``graph="knn"`` keeps only the
+    symmetric ``n_neighbors``-NN edges (OR rule) with the same RBF weights.
+    """
+    if graph == "full":
+        W = rbf_affinity(X, gamma=gamma)
+    elif graph == "knn":
+        W = knn_rbf_affinity(X, gamma=gamma, n_neighbors=n_neighbors)
+    else:
+        raise ValueError('graph must be "full" or "knn"')
     n_samples = W.shape[0]
 
     if isinstance(n_clusters, bool) or not isinstance(n_clusters, (int, np.integer)):
