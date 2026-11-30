@@ -155,6 +155,22 @@ trong `src/`.
 Để mở notebook tương tác, chạy `.\.venv\Scripts\python.exe -m notebook` và chọn
 kernel của `.venv`.
 
+## Thí nghiệm MNIST
+
+NJW với đồ thị 10-NN thưa trên đủ 70 000 ảnh MNIST, so với K-means. Dữ liệu
+được chia 255, gộp khối 2×2 rồi giảm về 50 chiều bằng PCA. Kết quả với
+$k=10$ (ARI / NMI): K-means đạt 0.360 / 0.481, NJW-10NN thưa đạt 0.668 / 0.788.
+Mô tả đầy đủ (nguồn, tiền xử lý, chẩn đoán đồ thị, chi phí) nằm trong
+[docs/mnist.md](docs/mnist.md). Tái lập:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts\mnist\download_mnist.py
+.\.venv\Scripts\python.exe scripts\mnist\preprocess_mnist.py
+.\.venv\Scripts\python.exe scripts\mnist\run_mnist_experiments.py
+.\.venv\Scripts\python.exe scripts\mnist\make_mnist_figures.py
+```
+
 ## Quy ước đánh giá
 
 - Ba mô hình nhận cùng dữ liệu đã chuẩn hóa và cùng thứ tự mẫu.

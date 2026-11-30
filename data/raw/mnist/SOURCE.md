@@ -16,9 +16,9 @@
 
 ## Giấy phép
 
-Chưa xác minh. Cả hai trang nguồn đã truy cập (thư mục LeCun và bucket CVDF)
-không ghi giấy phép; trang OpenML không kết nối được vào ngày tải. Không ghi
-giấy phép cụ thể ở đây cho đến khi kiểm tra được trên trang nguồn.
+Trang gốc (yann.lecun.com/exdb/mnist) không ghi giấy phép; các nguồn thứ cấp
+ghi khác nhau (CC BY-SA 3.0, MIT, CC0). Dùng cho mục đích học thuật, trích dẫn
+LeCun, Cortes, Burges.
 
 ## Trích dẫn
 
