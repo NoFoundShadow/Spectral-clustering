@@ -7,3 +7,9 @@ __pycache__/
 .env
 Thumbs.db
 .DS_Store
+
+# File orig đã giải nén từ .Z (tạo lại bằng scripts/download_raw_digits.py)
+data/raw/optdigits/optdigits-orig.tra
+data/raw/optdigits/optdigits-orig.cv
+data/raw/optdigits/optdigits-orig.wdep
+data/raw/optdigits/optdigits-orig.windep

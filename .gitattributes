@@ -1,0 +1,3 @@
+# Giữ nguyên byte dữ liệu UCI để SHA256 trong SOURCE.md luôn khớp
+data/raw/optdigits/* -text
+data/raw/optdigits/SOURCE.md text
