@@ -89,7 +89,49 @@ Notebook pipeline và demo được kiểm tra từ kernel sạch:
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\demo.ipynb
 ```
 
-## 5. Phạm vi đối chiếu thư viện
+## 5. Thí nghiệm bổ sung: đồ thị m-NN
+
+Thí nghiệm này chỉ đổi cách dựng \(W\) sang đồ thị \(m\)-NN đối xứng (quy tắc
+OR, giữ trọng số RBF; xem `docs/theory.md`). Thuật toán NJW
+(\(L_{\mathrm{sym}}\rightarrow U\rightarrow\) chuẩn hóa hàng
+\(\rightarrow\) K-Means) không đổi. Cấu hình được chốt trước khi chạy:
+
+- \(m=10\) cho mọi dataset; không thử giá trị \(m\) khác, không dò tham số.
+- Synthetic: đúng dữ liệu, thứ tự mẫu và `X_scaled` của thí nghiệm chính
+  (script kiểm tra trùng với `experiment_outputs.npz`), \(k=(3,2,2,3)\),
+  `gamma=5.0`, `seed=42`; chỉ chạy thêm Spectral-RBF-10NN.
+- Digits đầy đủ (`dataset=digits_full`): toàn bộ 1797 mẫu của `load_digits`,
+  không lấy mẫu con, giữ thứ tự gốc, chuẩn hóa bằng `StandardScaler`,
+  \(k=10\). \(\gamma=1/\operatorname{median}_{i<j}\lVert x_i-x_j\rVert^2
+  =0.010333793853706821\); DBSCAN `min_samples=5`,
+  \(\varepsilon=5.912272392286759\) (phân vị 90% khoảng cách đến láng giềng
+  thứ 5, cùng quy tắc ở mục 3, tính lại trên 1797 mẫu). Bốn mô hình:
+  K-Means (`n_init=10`, `random_state=42`), DBSCAN, Spectral-RBF đầy đủ và
+  Spectral-RBF-10NN.
+
+Bảng dữ liệu Digits:
+
+| Dataset | \(n\) | \(p\) | \(n\times p\) | Số lớp | Số mẫu mỗi lớp (0→9) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Digits 500 (thí nghiệm chính) | 500 | 64 | 32000 | 10 | 46, 45, 47, 49, 40, 54, 59, 62, 52, 46 |
+| Digits 1797 (bổ sung) | 1797 | 64 | 115008 | 10 | 178, 182, 177, 183, 181, 182, 181, 179, 174, 180 |
+
+Chẩn đoán đồ thị trong `results/tables/knn_graph_diagnostics.csv` dùng nhãn
+thật **sau** khi phân cụm, chỉ để phân tích: tỉ lệ tổng trọng số \(W\) nằm
+trên cạnh nối hai lớp khác nhau (cho \(W\) đầy đủ và \(W\) 10-NN), trung vị
+trọng số ngoài đường chéo của \(W\) đầy đủ và số cạnh của \(W\) 10-NN.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_knn_experiments.py
+.\.venv\Scripts\python.exe scripts\generate_knn_figures.py
+```
+
+Script mới ghi `results/tables/results_knn.csv`,
+`results/tables/knn_graph_diagnostics.csv` và
+`results/data/knn_outputs.npz`; không ghi đè bảng 15 dòng, NPZ hay hình của
+thí nghiệm chính.
+
+## 6. Phạm vi đối chiếu thư viện
 
 `sklearn.cluster.SpectralClustering` chỉ là tài liệu tham khảo về cách thư
 viện hiện thực thuật toán. Nó không được chạy như một model thứ tư và không

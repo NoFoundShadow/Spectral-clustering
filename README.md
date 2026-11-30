@@ -1,8 +1,8 @@
 # CS115 — Spectral Clustering
 
-Dự án cài đặt Spectral Clustering dùng đồ thị RBF và symmetric normalized
-Laplacian, sau đó so sánh với K-Means và DBSCAN trên Blobs, Moons, Circles,
-Anisotropic Blobs và tập Digits.
+Dự án cài đặt Spectral Clustering dùng đồ thị RBF (đầy đủ hoặc m-NN) và
+symmetric normalized Laplacian, sau đó so sánh với K-Means và DBSCAN trên
+Blobs, Moons, Circles, Anisotropic Blobs và tập Digits.
 
 Thuật toán Spectral chính là code của nhóm trong
 `src/spectral_clustering/spectral.py`; dự án không dùng
@@ -20,6 +20,14 @@ Thuật toán Spectral chính là code của nhóm trong
   [digits_metrics.png](results/figures/experiments/digits_metrics.png)
 - Pipeline normalized Spectral:
   [pipeline.png](results/figures/spectral/pipeline.png)
+- Thí nghiệm bổ sung đồ thị 10-NN (synthetic + Digits đủ 1797 mẫu):
+  [results_knn.csv](results/tables/results_knn.csv),
+  [knn_graph_diagnostics.csv](results/tables/knn_graph_diagnostics.csv),
+  [knn_outputs.npz](results/data/knn_outputs.npz)
+- So sánh NJW đầy đủ và 10-NN trên synthetic:
+  [synthetic_knn_comparison.png](results/figures/experiments/synthetic_knn_comparison.png)
+- ARI/NMI trên Digits 1797:
+  [digits_full_metrics.png](results/figures/experiments/digits_full_metrics.png)
 - Báo cáo:
   [reports/report.md](reports/report.md)
 
@@ -53,7 +61,11 @@ Thứ tự đầy đủ:
 # 3. Vẽ từ CSV/NPZ đã lưu, không fit lại clustering
 .\.venv\Scripts\python.exe scripts\generate_figures.py
 
-# 4. Chạy sạch notebook minh họa và demo
+# 4. Thí nghiệm bổ sung đồ thị 10-NN (m=10 chốt trước), rồi vẽ hình
+.\.venv\Scripts\python.exe scripts\run_knn_experiments.py
+.\.venv\Scripts\python.exe scripts\generate_knn_figures.py
+
+# 5. Chạy sạch notebook minh họa và demo
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\02_graph_to_embedding.ipynb
 .\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=300 notebooks\demo.ipynb
 ```
@@ -74,13 +86,15 @@ src/spectral_clustering/
   datasets.py          # synthetic datasets
   preprocessing.py     # StandardScaler
   graphs.py            # khoảng cách, W, D, L, L_sym
-  spectral.py          # Spectral-RBF của nhóm
+  spectral.py          # Spectral-RBF của nhóm (graph="full" hoặc "knn")
   baselines.py         # K-Means, DBSCAN
   evaluation.py        # ARI, NMI
   visualization.py     # hàm vẽ 2D
 scripts/
   run_experiments.py   # chạy synthetic + Digits
   generate_figures.py  # vẽ lại từ artifact đã lưu
+  run_knn_experiments.py   # thí nghiệm bổ sung đồ thị 10-NN
+  generate_knn_figures.py  # vẽ hình thí nghiệm 10-NN từ artifact đã lưu
   demo.py              # ví dụ W, D, L bốn đỉnh
 notebooks/
   01_baselines.ipynb

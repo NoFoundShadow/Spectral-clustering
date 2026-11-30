@@ -159,6 +159,67 @@ K-Means nhỉnh hơn Spectral-RBF trên tập con Digits này. DBSCAN gom phần
 quả đúng của quy tắc k-distance đã chốt; nhóm không bê `eps` synthetic sang
 và cũng không thay `eps` sau khi xem điểm.
 
+### Thí nghiệm bổ sung: đồ thị m-NN
+
+Thí nghiệm này chỉ thay cách dựng \(W\) bằng đồ thị 10-NN đối xứng (quy tắc
+OR, giữ trọng số RBF cùng \(\gamma\)); NJW giữ nguyên. Cấu hình \(m=10\) được
+chốt trước, không thử \(m\) khác và không chọn lại \(\gamma\) hay
+\(\varepsilon\). Bảng nguồn:
+[results_knn.csv](../results/tables/results_knn.csv); cấu hình chi tiết ở
+`docs/methodology.md`, mục 5.
+
+Synthetic (cùng `X_scaled`, \(k\) và `gamma=5.0` như bảng chính):
+
+| Dataset | Model | Số cụm | Noise | ARI | NMI |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Blobs | Spectral-RBF-10NN | 3 | 0.0% | 1.000 | 1.000 |
+| Moons | Spectral-RBF-10NN | 2 | 0.0% | 1.000 | 1.000 |
+| Circles | Spectral-RBF-10NN | 2 | 0.0% | 1.000 | 1.000 |
+| Anisotropic | Spectral-RBF-10NN | 3 | 0.0% | 1.000 | 1.000 |
+
+![NJW đầy đủ và 10-NN trên synthetic](../results/figures/experiments/synthetic_knn_comparison.png)
+
+Digits đầy đủ 1797 mẫu (\(k=10\), \(\gamma=0.0103337939\),
+\(\varepsilon=5.9122723923\)):
+
+| Model | Số cụm | Noise | ARI | NMI |
+| --- | ---: | ---: | ---: | ---: |
+| K-Means | 10 | 0.0% | 0.534 | 0.671 |
+| DBSCAN | 2 | 4.5% | 0.001 | 0.022 |
+| Spectral-RBF | 10 | 0.0% | 0.462 | 0.570 |
+| Spectral-RBF-10NN | 10 | 0.0% | 0.696 | 0.798 |
+
+![Digits 1797 ARI/NMI](../results/figures/experiments/digits_full_metrics.png)
+
+Chẩn đoán đồ thị trên Digits 1797
+([knn_graph_diagnostics.csv](../results/tables/knn_graph_diagnostics.csv);
+nhãn thật chỉ dùng sau khi phân cụm):
+
+| Chỉ số | Giá trị |
+| --- | ---: |
+| Tỉ lệ tổng trọng số trên cạnh khác lớp, \(W\) đầy đủ | 85.6% |
+| Tỉ lệ tổng trọng số trên cạnh khác lớp, \(W\) 10-NN | 6.4% |
+| Trung vị trọng số ngoài đường chéo, \(W\) đầy đủ | 0.368 |
+| Số cạnh của \(W\) 10-NN | 12618 |
+
+Nhận xét:
+
+- Trên Circles, cùng `gamma=5.0` nhưng đồ thị 10-NN cho ARI 1.000, trong khi
+  đồ thị đầy đủ chỉ đạt -0.003. Moons tăng từ 0.987 lên 1.000; Blobs và
+  Anisotropic giữ 1.000. Đây là một cấu hình duy nhất, một seed; kết quả cho
+  thấy cách dựng \(W\) ảnh hưởng mạnh, chưa đủ để kết luận 10-NN luôn tốt hơn.
+- Trên Digits 1797, Spectral-RBF-10NN có ARI/NMI cao nhất trong bốn mô hình
+  (0.696/0.798), còn Spectral-RBF đầy đủ thấp hơn K-Means (0.462/0.570 so với
+  0.534/0.671). DBSCAN tìm 2 cụm với 4.5% noise, ARI/NMI gần 0.
+- Chẩn đoán phù hợp với khác biệt trên: vì \(\gamma\) bằng nghịch đảo trung vị
+  bình phương khoảng cách, trung vị trọng số của \(W\) đầy đủ đúng bằng
+  \(e^{-1}\approx0.368\); 85.6% tổng trọng số nằm trên cặp khác lớp, gần tỉ lệ
+  cặp khác lớp trong dữ liệu (90.0%, tính từ số mẫu mỗi lớp). Với 10-NN, chỉ
+  6.4% tổng trọng số còn nằm trên cạnh khác lớp, trên 12618 cạnh. Đây là mô
+  tả đồ thị, không phải chứng minh quan hệ nhân quả.
+- Số liệu Digits 1797 không so trực tiếp với bảng Digits 500 ở trên vì khác
+  tập mẫu, khác \(\gamma\) và \(\varepsilon\).
+
 ## 6. Trả lời câu hỏi trọng tâm
 
 - **Dùng để giải bài toán gì?** Phân cụm dữ liệu chưa có nhãn huấn luyện, đặc
@@ -181,7 +242,8 @@ và cũng không thay `eps` sau khi xem điểm.
 - DBSCAN phụ thuộc \(\varepsilon\), `min_samples` và giả định mật độ.
 - Kết quả báo cáo dùng một seed và không phải benchmark tốc độ hay sweep lớn.
 - Digits chỉ dùng 500/1797 mẫu để giới hạn chi phí; kết luận không đại diện
-  cho mọi cách lấy mẫu hoặc cấu hình.
+  cho mọi cách lấy mẫu hoặc cấu hình. Thí nghiệm bổ sung chạy đủ 1797 mẫu
+  nhưng chỉ với một giá trị \(m=10\) và một seed.
 
 ## 8. Dàn ý trình bày
 

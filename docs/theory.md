@@ -50,6 +50,26 @@ Ví dụ với \(\gamma=0.5\):
 rất gần. \(\gamma\) nhỏ làm đồ thị dày hơn vì các điểm xa vẫn có trọng số đáng
 kể. RBF chỉ xây dựng quan hệ tương đồng; nó chưa trực tiếp tạo nhãn cụm.
 
+**Đồ thị \(m\)-NN.** Ngoài đồ thị RBF đầy đủ, code có thêm một cách dựng
+\(W\) thưa hơn. Gọi \(N_m(i)\) là tập \(m\) điểm gần \(x_i\) nhất theo
+khoảng cách Euclid, không tính chính \(i\). Cạnh \(ij\) được giữ theo quy tắc
+OR:
+
+$$
+W_{ij}=
+\begin{cases}
+\exp\left(-\gamma\lVert x_i-x_j\rVert^2\right), & j\in N_m(i)\ \text{hoặc}\ i\in N_m(j),\\
+0, & \text{ngược lại},
+\end{cases}
+\qquad W_{ii}=0.
+$$
+
+Quy tắc OR làm \(W\) đối xứng và mỗi đỉnh có ít nhất \(m\) cạnh dương. Trọng
+số trên cạnh được giữ trùng với đồ thị RBF đầy đủ cùng \(\gamma\); chỉ các
+cạnh ngoài lân cận bị đặt về 0. Đây chỉ là cách dựng \(W\): các bước
+\(D\), \(L_{\mathrm{sym}}\), \(U\), chuẩn hóa hàng và K-Means với \(k\) cụm
+ở mục 4 giữ nguyên (`graph="knn"` trong `spectral_clustering`).
+
 Ma trận bậc và Laplacian cơ bản là
 
 $$
