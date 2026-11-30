@@ -7,6 +7,8 @@ nhất của ``L_sym`` ứng với k trị riêng lớn nhất của ``S`` (``ei
 ``which="LA"``).
 """
 
+import time
+
 import numpy as np
 import scipy.sparse as sp
 from numpy.typing import ArrayLike, NDArray
@@ -32,21 +34,38 @@ def knn_rbf_affinity_sparse(
     squared distances of kept edges are recomputed in float64 so the weights
     match ``graphs.knn_rbf_affinity``. The diagonal is zero.
     """
+    points, gamma = _validate_graph_inputs(Z, gamma, n_neighbors)
+    neighbors = knn_indices(points, n_neighbors)
+    return rbf_graph_from_neighbors(points, neighbors, gamma)
+
+
+def _validate_graph_inputs(
+    Z: ArrayLike, gamma: float, n_neighbors: int
+) -> tuple[NDArray, float]:
     gamma = _check_gamma(gamma)
     points = np.asarray(Z)
     if points.ndim != 2 or points.shape[0] == 0 or points.shape[1] == 0:
         raise ValueError("Z must have shape (n_samples, n_features)")
     if not np.all(np.isfinite(points)):
         raise ValueError("Z must contain only finite values")
-    n_samples = points.shape[0]
     if isinstance(n_neighbors, bool) or not isinstance(n_neighbors, (int, np.integer)):
         raise ValueError("n_neighbors must be an integer")
-    if not 1 <= n_neighbors <= n_samples - 1:
+    if not 1 <= n_neighbors <= points.shape[0] - 1:
         raise ValueError("n_neighbors must be between 1 and n_samples - 1")
+    return points, gamma
 
+
+def knn_indices(points: NDArray, n_neighbors: int) -> NDArray[np.intp]:
+    """Return the ``n_neighbors`` nearest neighbors of each point (itself excluded)."""
     nn = NearestNeighbors(n_neighbors=n_neighbors).fit(points)
-    neighbors = nn.kneighbors(return_distance=False)
+    return nn.kneighbors(return_distance=False)
 
+
+def rbf_graph_from_neighbors(
+    points: NDArray, neighbors: NDArray[np.intp], gamma: float
+) -> sp.csr_matrix:
+    """Build the OR-symmetrized RBF graph from a neighbor index table."""
+    n_samples, n_neighbors = neighbors.shape
     rows = np.repeat(np.arange(n_samples), n_neighbors)
     cols = neighbors.ravel()
     diff = points[rows].astype(np.float64) - points[cols].astype(np.float64)
@@ -93,10 +112,18 @@ def sparse_njw(
     """Cluster with NJW on a sparse m-NN RBF graph.
 
     Returns the labels and diagnostics: the k smallest eigenvalues of
-    ``L_sym`` (ascending), number of connected components, nnz and degree
-    statistics.
+    ``L_sym`` (ascending), number of connected components, nnz, degree
+    statistics, per-step wall times (seconds) and the row-normalized
+    embedding ``T``.
     """
-    W = knn_rbf_affinity_sparse(Z, gamma=gamma, n_neighbors=n_neighbors)
+    points, gamma = _validate_graph_inputs(Z, gamma, n_neighbors)
+    timings = {}
+    start = time.perf_counter()
+    neighbors = knn_indices(points, n_neighbors)
+    timings["neighbors"] = time.perf_counter() - start
+    start = time.perf_counter()
+    W = rbf_graph_from_neighbors(points, neighbors, gamma)
+    timings["build_W"] = time.perf_counter() - start
     n_samples = W.shape[0]
     if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
         raise ValueError("k must be an integer")
@@ -110,18 +137,24 @@ def sparse_njw(
     inv_sqrt = sp.diags(1.0 / np.sqrt(degrees))
     S = (inv_sqrt @ W.astype(np.float64) @ inv_sqrt).tocsr()
 
+    start = time.perf_counter()
     v0 = np.random.default_rng(seed).uniform(-1.0, 1.0, size=n_samples)
     nu, vectors = eigsh(S, k=k, which="LA", v0=v0)
     order = np.argsort(1.0 - nu, kind="stable")
     eigenvalues = (1.0 - nu)[order]
     U = vectors[:, order]
+    timings["eigsh"] = time.perf_counter() - start
 
+    start = time.perf_counter()
     row_norms = np.linalg.norm(U, axis=1, keepdims=True)
     if np.any(row_norms == 0):
         raise ValueError("Cannot normalize a zero row in the spectral embedding")
     T = U / row_norms
+    timings["row_normalize"] = time.perf_counter() - start
 
+    start = time.perf_counter()
     labels = KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(T)
+    timings["kmeans_T"] = time.perf_counter() - start
     n_components, _ = connected_components(W, directed=False)
     diagnostics = {
         "eigenvalues": eigenvalues,
@@ -130,5 +163,7 @@ def sparse_njw(
         "degree_min": float(degrees.min()),
         "degree_mean": float(degrees.mean()),
         "degree_max": float(degrees.max()),
+        "timings": timings,
+        "embedding": T,
     }
     return labels.astype(np.int64), diagnostics

@@ -1,0 +1,7 @@
+model,representation,n,params,n_clusters_found,ARI,NMI
+kmeans,Z_pca,70000,n_init=10;random_state=42,10,0.359525,0.480676
+njw_knn_sparse,Z_pca,70000,gamma=0.054955675233619605;m=10;seed=42,10,0.668399,0.788192
+kmeans,Z_pool,70000,n_init=10;random_state=42,10,0.359708,0.481273
+kmeans,Z_pca[subset_5000],5000,n_init=10;random_state=42,10,0.348756,0.483159
+njw_full_rbf_dense,Z_pca[subset_5000],5000,gamma=0.05489765824158225;seed=42,10,0.373875,0.480910
+njw_knn_sparse,Z_pca[subset_5000],5000,gamma=0.05489765824158225;m=10;seed=42,10,0.575514,0.711377

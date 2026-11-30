@@ -1,0 +1,14 @@
+scope,step,repeats,median_s,runs_s,peak_RAM_MiB,cpu,physical_cores,logical_cores,RAM_GiB,python,numpy,scipy,sklearn
+full_70000,"load_cache (y, Z_pca, Z_pool)",3,0.1585,0.1585 0.1579 0.2047,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,preprocess (uint8 cache -> Z_pca),3,3.0723,1.0090 3.0723 3.7242,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,kmeans Z_pca,3,3.6900,4.1922 3.6900 2.5768,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn neighbors,3,7.5038,3.2356 7.5254 7.5038,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn build_W,3,0.8401,0.3095 0.8401 0.9388,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn eigsh,3,4.8691,1.3908 4.9541 4.8691,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn row_normalize,3,0.0112,0.0118 0.0112 0.0100,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn kmeans_T,3,0.9920,1.0124 0.9884 0.9920,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,njw_knn total,3,14.4916,6.0607 14.4933 14.4916,981 (RSS trước khi chạy 164; đỉnh trước khi chạy 164),"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+full_70000,kmeans Z_pool,1,8.1750,8.1750,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+subset_5000,kmeans Z_pca,1,0.8365,0.8365,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+subset_5000,njw_full_rbf dense total,1,25.6992,25.6992,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
+subset_5000,njw_knn total,1,1.0351,1.0351,,"Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",24,32,31.7,3.12.10,2.5.4,1.18.1,1.9.1
