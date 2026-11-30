@@ -39,8 +39,9 @@ Ghi chú:
 - Digits đầy đủ gồm 1 797 ảnh chữ số viết tay $8\times8$ (64 đặc trưng, giá
   trị nguyên 0–16), 10 lớp với 174–183 mẫu mỗi lớp, do 13 người viết. Đây
   là bản sao tập test của bộ UCI do E. Alpaydin tạo năm 1998, được nạp qua
-  `sklearn.datasets.load_digits` nên repo không lưu file dữ liệu thô trong
-  `data/raw/`. Thí nghiệm chính dùng tập con 500/1 797 mẫu (27,8%); thí
+  `sklearn.datasets.load_digits`. Bản bitmap thô $32\times32$ của UCI được lưu
+  trong `data/raw/optdigits/` chỉ để đối chiếu tiền xử lý (mục 9), không dùng
+  trong thí nghiệm phân cụm. Thí nghiệm chính dùng tập con 500/1 797 mẫu (27,8%); thí
   nghiệm bổ sung ở mục 6 (`digits_full`) dùng đủ 1 797 mẫu theo thứ tự gốc.
 - Số mẫu mỗi lớp của Digits liệt kê theo thứ tự chữ số 0 đến 9; tập con
   không được lấy mẫu phân tầng nên các lớp không bằng nhau.
@@ -190,3 +191,52 @@ tính tay, cùng một lần sinh lại dữ liệu synthetic:
 | `test_knn_graph.py` | điểm 1 chiều $0,\,0.1,\,5,\,5.1$, $m=1$ | 4 | Spectral với `graph="knn"` tách hai cặp |
 | `test_knn_graph.py` | 8 điểm 2 chiều cố định, $k=3$ | 8 | `graph="full"` mặc định cho đúng nhãn như trước khi thêm tùy chọn; từ chối `graph` lạ |
 | `test_knn_graph.py` | Circles, seed 42, đã chuẩn hóa, $m=10$ | 300 | mọi $d_i>0$ |
+| `test_raw_digits.py` | bitmap $8\times8$ dựng tay; bitmap $32\times32$ toàn 0 / toàn 1 | 1 | đếm khối $4\times4$ khớp tính tay (16, 1, 0, 3), toàn 1 → 16, toàn 0 → 0; từ chối kích thước không chia hết cho 4 và giá trị khác 0/1 |
+| `test_raw_digits.py` | chuỗi file orig mẫu, bitmap $8\times8$ ngẫu nhiên seed 0; một dòng `optdigits.tes` | 2 / 1 | parse đúng bitmap và nhãn; báo lỗi khi `ndigit` sai, dòng bitmap hỏng, nhãn không hợp lệ, dòng không đủ 65 trường |
+
+## 9. Dữ liệu thô và tái lập tiền xử lý
+
+Nguồn: file zip chính thức của UCI (dataset id 80, CC BY 4.0, Alpaydin &
+Kaynak 1998, DOI 10.24432/C50P49), lưu tại `data/raw/optdigits/`; URL, ngày
+tải và SHA256 từng file ghi trong
+[SOURCE.md](../data/raw/optdigits/SOURCE.md).
+
+Theo `optdigits-orig.names`, mỗi file `optdigits-orig.*` có header 21 dòng
+(tiêu đề và các dòng `key = value` như `entwidth = 32`, `entheight = 32`,
+`ndigit`), sau đó mỗi ảnh gồm 32 dòng, mỗi dòng 32 ký tự `0`/`1`, và một dòng
+nhãn 0–9. Bốn file theo nhóm người viết:
+
+| File | Nhóm | $n$ |
+| --- | --- | ---: |
+| `optdigits-orig.tra` | Training | 1 934 |
+| `optdigits-orig.cv` | Validation | 946 |
+| `optdigits-orig.wdep` | Writer-dependent | 943 |
+| `optdigits-orig.windep` | Writer-independent (13 người viết khác) | 1 797 |
+
+Các giai đoạn (`results/tables/raw_preprocessing_summary.csv`):
+
+1. Bitmap nhị phân $32\times32$, $p=1024$. Với `windep`: tỉ lệ pixel bằng 0
+   là 0,6947; 176 pixel luôn bằng 0; không có ảnh trùng lặp, giá trị thiếu
+   hay giá trị ngoài $\{0,1\}$.
+2. Chia bitmap thành $8\times8$ khối $4\times4$ không chồng nhau và đếm pixel
+   bật (`block_count`): $p=64$, giá trị nguyên 0–16. Với `windep`: 3 đặc
+   trưng hằng (luôn bằng 0), tỉ lệ giá trị 0 là 0,4893, không có ảnh trùng.
+3. `StandardScaler` trên 1 797 ảnh của `load_digits` như pipeline phân cụm:
+   miền giá trị $[-3{,}0126;\,42{,}3792]$, 3 cột hằng thành cột 0.
+
+Kết quả đối chiếu theo nội dung (vector 64 chiều + nhãn,
+`results/tables/raw_vs_processed_match.csv`):
+
+- `block_count(windep)` khớp 1 797/1 797 ảnh với `optdigits.tes` và với
+  `load_digits()`, là song ánh và trùng cả thứ tự; độ lệch lớn nhất 0.
+- `tra`, `cv`, `wdep` nối theo thứ tự đó (3 823 ảnh) khớp 3 823/3 823 với
+  `optdigits.tra`, cùng thứ tự.
+- Không ảnh nào của `windep` xuất hiện trong `optdigits.tra` và ngược lại.
+
+Vậy 1 797 ảnh Digits dùng trong repo chính là tập writer-independent
+`optdigits-orig.windep` sau bước đếm khối $4\times4$ của tác giả.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\download_raw_digits.py
+.\.venv\Scripts\python.exe scripts\compare_raw_preprocessing.py
+```

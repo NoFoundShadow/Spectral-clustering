@@ -1,0 +1,17 @@
+orig_source,target,n_orig,n_target,n_orig_vector_in_target,n_orig_vector_and_label_in_target,n_label_conflicts,n_target_matched,bijection,same_order,n_rows_differ_same_index,max_abs_diff_same_index
+optdigits-orig.tra,optdigits.tra,1934,3823,1934,1934,0,1934,False,False,,
+optdigits-orig.tra,optdigits.tes,1934,1797,0,0,0,0,False,False,,
+optdigits-orig.tra,sklearn load_digits,1934,1797,0,0,0,0,False,False,,
+optdigits-orig.cv,optdigits.tra,946,3823,946,946,0,946,False,False,,
+optdigits-orig.cv,optdigits.tes,946,1797,0,0,0,0,False,False,,
+optdigits-orig.cv,sklearn load_digits,946,1797,0,0,0,0,False,False,,
+optdigits-orig.wdep,optdigits.tra,943,3823,943,943,0,943,False,False,,
+optdigits-orig.wdep,optdigits.tes,943,1797,0,0,0,0,False,False,,
+optdigits-orig.wdep,sklearn load_digits,943,1797,0,0,0,0,False,False,,
+optdigits-orig.windep,optdigits.tra,1797,3823,0,0,0,0,False,False,,
+optdigits-orig.windep,optdigits.tes,1797,1797,1797,1797,0,1797,True,True,0,0
+optdigits-orig.windep,sklearn load_digits,1797,1797,1797,1797,0,1797,True,True,0,0
+optdigits-orig.tra+cv+wdep,optdigits.tra,3823,3823,3823,3823,0,3823,True,True,0,0
+optdigits-orig.tra+cv+wdep,optdigits.tes,3823,1797,0,0,0,0,False,False,,
+optdigits-orig.tra+cv+wdep,sklearn load_digits,3823,1797,0,0,0,0,False,False,,
+optdigits.tes,sklearn load_digits,1797,1797,1797,1797,0,1797,True,True,0,0

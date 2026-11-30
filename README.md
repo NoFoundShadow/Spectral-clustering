@@ -58,6 +58,17 @@ Dữ liệu synthetic được sinh bằng scikit-learn với seed 42. Digits đ
 thứ tự gốc. Phân bố lớp, cấu hình mô hình và dữ liệu dùng
 trong kiểm thử được mô tả trong [docs/methodology.md](docs/methodology.md).
 
+Bản thô của Digits (bitmap $32\times32$ từ UCI, CC BY 4.0) nằm trong
+`data/raw/optdigits/` kèm [SOURCE.md](data/raw/optdigits/SOURCE.md). Đếm số
+pixel bật trong từng khối $4\times4$ tái lập đúng 1 797/1 797 ảnh của
+`load_digits` (file `optdigits-orig.windep`, cùng thứ tự). Tải lại, kiểm tra
+SHA256 và đối chiếu:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\download_raw_digits.py
+.\.venv\Scripts\python.exe scripts\compare_raw_preprocessing.py
+```
+
 ## Kết quả
 
 ARI / NMI so với nhãn thật (nguồn:
@@ -163,12 +174,15 @@ src/spectral_clustering/
   baselines.py         # K-Means, DBSCAN
   evaluation.py        # ARI, NMI
   visualization.py     # hàm vẽ 2D
+  raw_digits.py        # đọc bitmap UCI 32x32, đếm khối 4x4
 scripts/
   run_experiments.py   # chạy thí nghiệm synthetic + Digits
   generate_figures.py  # vẽ hình từ kết quả đã lưu
   run_knn_experiments.py   # thí nghiệm bổ sung đồ thị 10-NN
   generate_knn_figures.py  # vẽ hình thí nghiệm 10-NN từ kết quả đã lưu
   demo.py              # ví dụ W, D, L bốn đỉnh
+  download_raw_digits.py       # tải bản thô UCI Digits, kiểm tra SHA256
+  compare_raw_preprocessing.py # tái lập đếm khối 4x4, đối chiếu load_digits
 notebooks/
   01_baselines.ipynb
   02_graph_to_embedding.ipynb
@@ -179,11 +193,14 @@ tests/
   test_spectral.py     # L_sym và Spectral trên ví dụ nhỏ
   test_evaluation.py   # ARI, NMI
   test_knn_graph.py    # đồ thị m-NN và tùy chọn graph="knn"
+  test_raw_digits.py   # parser bitmap thô và đếm khối 4x4
+data/raw/optdigits/    # bản thô UCI Digits và SOURCE.md
 docs/
   theory.md            # cơ sở lý thuyết và bảng ký hiệu
   methodology.md       # dữ liệu, cấu hình và quy trình thực nghiệm
 results/
-  tables/              # results_final.csv, results_knn.csv, knn_graph_diagnostics.csv
+  tables/              # results_final.csv, results_knn.csv, knn_graph_diagnostics.csv,
+                       # raw_preprocessing_summary.csv, raw_vs_processed_match.csv
   data/                # experiment_outputs.npz, knn_outputs.npz
   figures/             # hình kết quả
 reports/
