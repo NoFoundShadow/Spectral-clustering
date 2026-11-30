@@ -33,7 +33,6 @@ Ký hiệu theo [theory.md](theory.md#0-ký-hiệu): $n$ là số quan sát, $p$
 | Anisotropic | synthetic | `make_blobs` + biến đổi tuyến tính | 300 | 2 | 600 | 3 | 100 / 100 / 100 |
 | Digits (tập con) | thực tế | UCI Optical Recognition of Handwritten Digits | 500 | 64 | 32 000 | 10 | 46 / 45 / 47 / 49 / 40 / 54 / 59 / 62 / 52 / 46 |
 | Digits đầy đủ (`digits_full`) | thực tế | UCI Optical Recognition of Handwritten Digits | 1 797 | 64 | 115 008 | 10 | 178 / 182 / 177 / 183 / 181 / 182 / 181 / 179 / 174 / 180 |
-| **Tổng** | | | **3 497** | | **149 408** | | |
 
 Ghi chú:
 
@@ -43,8 +42,6 @@ Ghi chú:
   `sklearn.datasets.load_digits` nên repo không lưu file dữ liệu thô trong
   `data/raw/`. Thí nghiệm chính dùng tập con 500/1 797 mẫu (27,8%); thí
   nghiệm bổ sung ở mục 6 (`digits_full`) dùng đủ 1 797 mẫu theo thứ tự gốc.
-- Dòng **Tổng** cộng số quan sát của mọi dòng trong bảng. 500 mẫu của tập con
-  nằm trong 1 797 mẫu đầy đủ, nên tổng này không phải số mẫu khác nhau.
 - Số mẫu mỗi lớp của Digits liệt kê theo thứ tự chữ số 0 đến 9; tập con
   không được lấy mẫu phân tầng nên các lớp không bằng nhau.
 - Trong tập con Digits có 5 đặc trưng hằng (cột 0, 24, 32, 39, 56); Digits
