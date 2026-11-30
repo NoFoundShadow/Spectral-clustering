@@ -1,0 +1,2 @@
+dataset,n_samples,gamma,n_neighbors,full_cross_class_weight_ratio,knn_cross_class_weight_ratio,full_median_offdiag_weight,knn_n_edges
+digits_full,1797,0.0103337939,10,0.8559467384,0.0638068340,0.3678794412,12618
