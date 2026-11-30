@@ -1,4 +1,22 @@
-# MNIST — trạng thái sau phiên 1/2 (2026-11-30)
+# MNIST — trạng thái: HOÀN TẤT (phiên 1/2 và 2/2, 2026-11-30)
+
+Kết quả và mô tả đầy đủ: [docs/mnist.md](../../docs/mnist.md).
+
+## Phiên 2 (đã xong)
+
+| Commit | Nội dung |
+| --- | --- |
+| `exp: run NJW vs K-means on MNIST` | `scripts/mnist/run_mnist_experiments.py`, `scripts/mnist/make_mnist_figures.py`, `results/mnist/tables/{results,diagnostics,runtime}.csv`, `results/mnist/data/outputs.npz`, 4 hình; `sparse_njw` ghi thêm thời gian từng bước và T |
+| `docs: document MNIST sparse NJW experiment` | `docs/mnist.md`, mục MNIST trong README, mục giấy phép trong SOURCE.md |
+
+- ARI / NMI (k = 10, 70 000 ảnh): K-means Z_pca 0.360 / 0.481, NJW-10NN thưa
+  0.668 / 0.788, K-means Z_pool 0.360 / 0.481. Tập con 5 000: K-means
+  0.349 / 0.483, NJW-RBF đầy đủ 0.374 / 0.481, NJW-10NN 0.576 / 0.711.
+- `sparse_njw` 70 000 ảnh: trung vị 14.49 s (3 lần), đỉnh RAM 981 MiB.
+- Bất thường: lần chạy NJW đầu tiên 6.06 s, hai lần sau 14.49 s (chưa rõ nguyên nhân).
+- Khe trị riêng lớn nhất nằm sau λ1 trên cả ba đồ thị, không sau λ10.
+
+# Phiên 1 (lưu lại)
 
 Nhánh `feat/mnist-sparse-njw` (tách từ `master` đã chứa `feat/raw-digits-preprocessing`).
 
@@ -14,7 +32,7 @@ Nhánh `feat/mnist-sparse-njw` (tách từ `master` đã chứa `feat/raw-digits
 
 - Nguồn: bản sao CVDF `https://storage.googleapis.com/cvdf-datasets/mnist/`
   (trang LeCun trả 404). SHA256 trong `data/raw/mnist/SOURCE.md`.
-  Giấy phép: **chưa xác minh** (không trang nguồn nào truy cập được ghi giấy phép).
+  Giấy phép: trang gốc không ghi; nguồn thứ cấp ghi khác nhau (xem SOURCE.md).
 - Cache: `data/processed/mnist/mnist_pre.npz` (gitignored, 34 MB): `y` uint8,
   `images` uint8 70000x28x28, `Z_pool` float32 70000x196, `Z_pca` float32
   70000x50, `explained_variance_ratio` (50), `pool_variance_ratio_all` (196),
@@ -59,9 +77,7 @@ gamma = 0.010333793853706821, m = 10, seed 42.
 
 ## Vấn đề / chưa xác minh
 
-- Giấy phép MNIST chưa xác minh từ trang nguồn (OpenML không kết nối được).
-- Chưa chạy `sparse_njw` trên đủ 70 000 ảnh: thời gian `eigsh` và RAM ở quy
-  mô đầy đủ chưa đo (dự kiến nnz ≈ 1 triệu, không có ma trận n x n đặc).
+- (Phiên 2 đã đo `sparse_njw` trên đủ 70 000 ảnh: nnz = 1 017 592.)
 - Cần đặt `PYTHONUTF8=1` khi chạy script trên console Windows cp1252 (thông
   báo tiếng Việt).
-- Log: `results/mnist/logs/{preprocess,check_sparse_njw}.log` (gitignored).
+- Log: `results/mnist/logs/{preprocess,check_sparse_njw,run_dev,run_full}.log` (gitignored).
