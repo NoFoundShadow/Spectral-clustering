@@ -6,7 +6,13 @@ Thông tin, ĐHQG-HCM.
 Repo cài đặt thuật toán Spectral Clustering chuẩn hóa theo Ng–Jordan–Weiss
 (đồ thị RBF, Laplacian chuẩn hóa đối xứng $L_{\mathrm{sym}}$, chuẩn hóa hàng
 và K-Means) bằng NumPy, sau đó so sánh với K-Means và DBSCAN trên bốn tập dữ
-liệu synthetic và một tập dữ liệu thực tế (Digits).
+liệu synthetic và một tập dữ liệu thực tế (Digits), rồi mở rộng lên MNIST.
+
+Thông điệp chính: **Spectral Clustering hiệu quả hay không phụ thuộc vào cách
+dựng đồ thị tương đồng.** Trên MNIST, với cùng các bước NJW, đồ thị đầy đủ chỉ
+ngang K-means (ARI 0.374 so với 0.349 trên tập con 5 000 ảnh), còn đồ thị
+10-NN cho ARI gần gấp đôi K-means (0.668 so với 0.360 trên 70 000 ảnh). Nguồn:
+[results/mnist/tables/results.csv](results/mnist/tables/results.csv).
 
 ## Nội dung chính
 
@@ -36,10 +42,21 @@ Với dữ liệu đã chuẩn hóa $X\in\mathbb{R}^{n\times p}$ và số cụm 
 4. Chuẩn hóa từng hàng của $U$ thành $T$.
 5. Chạy K-Means trên các hàng của $T$ để lấy nhãn cụm.
 
-Tùy chọn đồ thị $m$-NN (`graph="knn"`, mặc định `n_neighbors=10`): ở bước 1
-chỉ giữ $w_{ij}$ khi $x_j$ thuộc $m$ láng giềng gần nhất của $x_i$ hoặc
-ngược lại (quy tắc OR), các cạnh khác bằng 0. Các bước 2–5 không đổi; mặc định
-`graph="full"` cho kết quả như bản đồ thị đầy đủ.
+### Ba cách dựng đồ thị tương đồng
+
+Theo von Luxburg (2007), với $N_m(i)$ là tập $m$ láng giềng gần nhất của $x_i$:
+
+- Đồ thị $\varepsilon$-lân cận: nối $i, j$ khi $\lVert x_i-x_j\rVert<\varepsilon$.
+- Đồ thị $m$-NN: nối $i, j$ khi $j\in N_m(i)$ **hoặc** $i\in N_m(j)$ (dùng
+  trong repo); đồ thị $m$-NN tương hỗ: khi $j\in N_m(i)$ **và** $i\in N_m(j)$.
+- Đồ thị đầy đủ RBF: $w_{ij}=\exp(-\gamma\lVert x_i-x_j\rVert^2)$ với mọi
+  $i\ne j$.
+
+Repo cài đặt đồ thị đầy đủ (`graph="full"`, mặc định, như bước 1 ở trên) và
+đồ thị $m$-NN (`graph="knn"`, mặc định `n_neighbors=10`; bản thưa cho dữ liệu
+lớn trong `sparse_spectral.py`). Trên đồ thị $m$-NN, cạnh được giữ mang cùng
+trọng số RBF, các cạnh khác bằng 0; các bước 2–5 không đổi. Đồ thị
+$\varepsilon$-lân cận chỉ được nêu để đối chiếu, không được cài.
 
 ## Dữ liệu
 
@@ -154,6 +171,30 @@ trong `src/`.
 
 Để mở notebook tương tác, chạy `.\.venv\Scripts\python.exe -m notebook` và chọn
 kernel của `.venv`.
+
+## Thí nghiệm MNIST
+
+NJW với hai cách dựng đồ thị trên MNIST, so với K-means. Dữ liệu được chia
+255, gộp khối 2×2 rồi giảm về 50 chiều bằng PCA. Kết quả với $k=10$
+(ARI / NMI, nguồn
+[results/mnist/tables/results.csv](results/mnist/tables/results.csv)):
+trên 70 000 ảnh, K-means đạt 0.360 / 0.481, NJW với đồ thị 10-NN thưa đạt
+0.668 / 0.788; trên tập con 5 000 ảnh, NJW với đồ thị đầy đủ chỉ đạt
+0.374 / 0.481, so với 0.349 / 0.483 của K-means. Như vậy NJW với đồ thị cục bộ
+vượt K-means, còn NJW với đồ thị đầy đủ thì không.
+Mô tả đầy đủ (nguồn, tiền xử lý, chẩn đoán đồ thị, chi phí) nằm trong
+[docs/mnist.md](docs/mnist.md); lý do chọn đồ thị $m$-NN với $m = 10$ và độ
+nhạy theo $m$: [docs/mnist.md, mục 7](docs/mnist.md#7-vì-sao-dùng-đồ-thị-m-nn-và-chọn-m--10).
+Tái lập:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts\mnist\download_mnist.py
+.\.venv\Scripts\python.exe scripts\mnist\preprocess_mnist.py
+.\.venv\Scripts\python.exe scripts\mnist\run_mnist_experiments.py
+.\.venv\Scripts\python.exe scripts\mnist\make_mnist_figures.py
+.\.venv\Scripts\python.exe scripts\mnist\mnist_graph_analysis.py
+```
 
 ## Quy ước đánh giá
 

@@ -13,3 +13,9 @@ data/raw/optdigits/optdigits-orig.tra
 data/raw/optdigits/optdigits-orig.cv
 data/raw/optdigits/optdigits-orig.wdep
 data/raw/optdigits/optdigits-orig.windep
+
+# MNIST: dữ liệu tải về/cache (tạo lại bằng scripts/mnist/*.py), chỉ giữ SOURCE.md
+data/raw/mnist/*
+!data/raw/mnist/SOURCE.md
+data/processed/mnist/
+results/mnist/logs/
